@@ -14,7 +14,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Save my files
+        run: |
+          mkdir -p /tmp/keep
+          cp lib/main.dart /tmp/keep/main.dart
+          cp pubspec.yaml /tmp/keep/pubspec.yaml
       - run: flutter create --platforms=android --org com.family --project-name wishes_app .
+      - name: Put my files back
+        run: |
+          cp /tmp/keep/main.dart lib/main.dart
+          cp /tmp/keep/pubspec.yaml pubspec.yaml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
