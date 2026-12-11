@@ -1,0 +1,20 @@
+name: wishes_app
+description: Birthday wishes maker for Grandma
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  share_plus: ^10.1.4
+  gal: ^2.3.0
+  path_provider: ^2.1.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/cakes/
+    - assets/wishes/
