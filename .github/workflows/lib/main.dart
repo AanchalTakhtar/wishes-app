@@ -20,10 +20,6 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorSchemeSeed: Colors.pink,
         useMaterial3: true,
-        textTheme: const TextTheme(
-          bodyLarge: TextStyle(fontSize: 22),
-          bodyMedium: TextStyle(fontSize: 20),
-        ),
       ),
       home: const HomePage(),
     );
@@ -77,6 +73,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void make() {
+    FocusScope.of(context).unfocus();
     if (nameCtrl.text.trim().isEmpty) {
       msg('Please type a name first');
       return;
@@ -96,8 +93,11 @@ class _HomePageState extends State<HomePage> {
     setState(() => it.path = pick(list, not: it.path));
   }
 
-  void msg(String t) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  void msg(String t) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t, style: const TextStyle(fontSize: 24)),
+        ),
+      );
 
   Future<Uint8List> capture(Item it) async {
     final boundary =
@@ -130,98 +130,149 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Widget bigTick(String label, bool value, void Function(bool) onChanged) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(
+              value ? Icons.check_box : Icons.check_box_outline_blank,
+              size: 56,
+              color: Colors.pink.shade700,
+            ),
+            const SizedBox(width: 14),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ButtonStyle bigStyle(double h) => ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size.fromHeight(h)),
+        textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+      );
+
   @override
   Widget build(BuildContext context) {
     final name = nameCtrl.text.trim();
     return Scaffold(
-      appBar: AppBar(title: const Text('Birthday Wishes 🎂')),
+      appBar: AppBar(
+        toolbarHeight: 72,
+        title: const Text(
+          'Birthday Wishes 🎂',
+          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           TextField(
             controller: nameCtrl,
-            style: const TextStyle(fontSize: 26),
+            style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-              labelText: 'Name',
+              labelText: 'Type name here',
+              labelStyle: TextStyle(fontSize: 26),
               border: OutlineInputBorder(),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             ),
           ),
-          CheckboxListTile(
-            title: const Text('Cake image'),
-            value: wantCake,
-            onChanged: (v) => setState(() => wantCake = v!),
-          ),
-          CheckboxListTile(
-            title: const Text('Wish image'),
-            value: wantWish,
-            onChanged: (v) => setState(() => wantWish = v!),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 64,
-            child: FilledButton(
-              onPressed: make,
-              child: const Text('Make', style: TextStyle(fontSize: 26)),
+          const SizedBox(height: 12),
+          bigTick('Cake image', wantCake, (v) => setState(() => wantCake = v)),
+          bigTick('Wish image', wantWish, (v) => setState(() => wantWish = v)),
+          const SizedBox(height: 12),
+          FilledButton(
+            style: bigStyle(84).copyWith(
+              backgroundColor: const WidgetStatePropertyAll(Colors.green),
+              textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 38, fontWeight: FontWeight.w900)),
             ),
+            onPressed: make,
+            child: const Text('MAKE'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           for (final it in results) ...[
             RepaintBoundary(
               key: it.key,
               child: Stack(
                 alignment: Alignment.bottomCenter,
                 children: [
-                  Image.asset(it.path, width: double.infinity, fit: BoxFit.contain),
-                  Container(
-                    width: double.infinity,
-                    color: Colors.black54,
+                  Image.asset(it.path,
+                      width: double.infinity, fit: BoxFit.contain),
+                  Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                        horizontal: 16, vertical: 16),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Dear $name',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: Stack(
+                        children: [
+                          // White outline (drawn first, behind)
+                          Text(
+                            'Dear $name',
+                            style: TextStyle(
+                              fontSize: 44,
+                              fontWeight: FontWeight.w900,
+                              foreground: Paint()
+                                ..style = PaintingStyle.stroke
+                                ..strokeWidth = 8
+                                ..strokeJoin = StrokeJoin.round
+                                ..color = Colors.white,
+                            ),
+                          ),
+                          // Black letters on top
+                          Text(
+                            'Dear $name',
+                            style: TextStyle(
+                              fontSize: 44,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              style: bigStyle(72),
+              onPressed: () => share(it),
+              icon: const Icon(Icons.share, size: 32),
+              label: const Text('SHARE'),
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => share(it),
-                    icon: const Icon(Icons.share),
-                    label: const Text('Share'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
                   child: OutlinedButton.icon(
+                    style: bigStyle(68),
                     onPressed: () => save(it),
-                    icon: const Icon(Icons.download),
-                    label: const Text('Save'),
+                    icon: const Icon(Icons.download, size: 30),
+                    label: const Text('SAVE'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
+                    style: bigStyle(68),
                     onPressed: () => redo(it),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Redo'),
+                    icon: const Icon(Icons.refresh, size: 30),
+                    label: const Text('REDO'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
           ],
         ],
       ),
